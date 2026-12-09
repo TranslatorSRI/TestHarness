@@ -115,9 +115,7 @@ def test_the_runs_query_parameters_reach_helmsdeep(tmp_path, monkeypatch, caplog
     )
     messages = [r.getMessage() for r in caplog.records]
     argv = next(m for m in messages if m.startswith("[helmsdeep] argv="))
-    assert argv.endswith(
-        '--query-parameters {"timeout": 300, "bypass_cache": false}'
-    )
+    assert argv.endswith('--query-parameters {"timeout": 300, "bypass_cache": false}')
     assert (
         "HelmsDeep will send these parameters with every query: "
         '{"timeout": 300, "bypass_cache": false}'
