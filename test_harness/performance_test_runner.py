@@ -30,7 +30,7 @@ import subprocess
 import sys
 import time
 from collections import deque
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 from urllib.parse import urlparse
 
 from translator_testing_model.datamodel.pydanticmodel import PerformanceTestCase
@@ -269,6 +269,7 @@ def run_helmsdeep(
     prefix: str,
     logger: logging.Logger = logging.getLogger(__name__),
     trapi_version: Optional[str] = None,
+    query_parameters: Optional[Dict[str, Any]] = None,
 ) -> Dict:
     """Run one HelmsDeep load test and collect what it wrote.
 
@@ -276,6 +277,13 @@ def run_helmsdeep(
     carries ``bypass_cache`` under the query's ``parameters``, 1.x at the top
     level. It goes over as ``HELMSDEEP_TRAPI_VERSION``, which releases before
     HelmsDeep 0.3.0 ignore (they always write the 1.x shape).
+
+    ``query_parameters`` (the run's ``--query_parameters``) go over as
+    HelmsDeep's ``--query-parameters``, which merges them into every query it
+    sends, overriding what its corpus set (eg ``bypass_cache``), and places them
+    where the TRAPI version keeps query options. It is a flag, not an
+    environment variable, so a HelmsDeep too old to know it fails the run
+    rather than quietly sending queries without them.
 
     Returns the parsed ``summary.json``, the HTML report, and the process exit
     code.
@@ -303,12 +311,19 @@ def run_helmsdeep(
         # plain status line, which is what we want in a log.
         "--no-live",
     ]
+    if query_parameters:
+        cmd += ["--query-parameters", json.dumps(query_parameters)]
     logger.info(f"Running HelmsDeep: {' '.join(cmd)}")
     check_host(helmsdeep_run_type, host, logger)
     extra_env = {}
     if trapi_version:
         extra_env[TRAPI_VERSION_ENV] = trapi_version
         logger.info(f"HelmsDeep will write its queries in TRAPI {trapi_version}")
+    if query_parameters:
+        logger.info(
+            f"HelmsDeep will send these parameters with every query: "
+            f"{json.dumps(query_parameters)}"
+        )
 
     error = None
     output = ""
@@ -363,6 +378,7 @@ def run_performance_test(
     profile: Optional[str] = None,
     logger: logging.Logger = logging.getLogger(__name__),
     trapi_version: Optional[str] = None,
+    query_parameters: Optional[Dict[str, Any]] = None,
 ) -> Dict:
     """Run a performance test case through HelmsDeep.
 
@@ -374,6 +390,8 @@ def run_performance_test(
 
     ``trapi_version`` is the run's TRAPI version, for HelmsDeep to write its
     queries in.
+
+    ``query_parameters`` are merged into every query HelmsDeep sends.
     """
     component = str(target or (test.components or [ARS_COMPONENT])[0])
     component = component.split("infores:")[-1].lower()
@@ -383,7 +401,9 @@ def run_performance_test(
     prefix = os.path.join(
         output_dir, f"helmsdeep_{_slugify(run_type)}_case_{_slugify(test.id)}"
     )
-    results = run_helmsdeep(run_type, host, prefix, logger, trapi_version)
+    results = run_helmsdeep(
+        run_type, host, prefix, logger, trapi_version, query_parameters
+    )
     results["component"] = component
     results["profile"] = resolved_profile
     return results

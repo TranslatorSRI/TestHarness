@@ -271,6 +271,11 @@ Tests run against the CI environment always send `"bypass_cache": true`, so
 a CI run tests what is deployed rather than what an earlier run cached. Pass
 `'{"bypass_cache": false}'` to use the caches there anyway.
 
+Performance tests pass the parameters to HelmsDeep (`--query-parameters`),
+which merges them into every query of its load test, overriding what its own
+corpus sets. The automatic CI `bypass_cache: true` is not added there:
+HelmsDeep decides that per corpus unless you give it explicitly.
+
 Where they go depends on the TRAPI version:
 - **TRAPI 2.0**: in the query's `parameters` object. The
   standard ones are `timeout` (seconds), `log_level` (`ERROR`, `WARNING`,

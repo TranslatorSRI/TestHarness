@@ -95,3 +95,47 @@ def test_the_runs_trapi_version_reaches_helmsdeep(tmp_path, monkeypatch, caplog)
     messages = [r.getMessage() for r in caplog.records]
     assert "[helmsdeep] trapi=2.0.0" in messages
     assert "HelmsDeep will write its queries in TRAPI 2.0.0" in messages
+
+
+def test_the_runs_query_parameters_reach_helmsdeep(tmp_path, monkeypatch, caplog):
+    _fake_helmsdeep(
+        tmp_path,
+        monkeypatch,
+        """
+        import sys
+        print("argv=" + " ".join(sys.argv[1:]))
+        """,
+    )
+    caplog.set_level(logging.INFO)
+    ptr.run_helmsdeep(
+        "aras",
+        "https://example.org",
+        str(tmp_path / "run"),
+        query_parameters={"timeout": 300, "bypass_cache": False},
+    )
+    messages = [r.getMessage() for r in caplog.records]
+    argv = next(m for m in messages if m.startswith("[helmsdeep] argv="))
+    assert argv.endswith('--query-parameters {"timeout": 300, "bypass_cache": false}')
+    assert (
+        "HelmsDeep will send these parameters with every query: "
+        '{"timeout": 300, "bypass_cache": false}'
+    ) in messages
+
+
+def test_no_query_parameters_sends_no_flag(tmp_path, monkeypatch, caplog):
+    _fake_helmsdeep(
+        tmp_path,
+        monkeypatch,
+        """
+        import sys
+        print("argv=" + " ".join(sys.argv[1:]))
+        """,
+    )
+    caplog.set_level(logging.INFO)
+    ptr.run_helmsdeep("aras", "https://example.org", str(tmp_path / "run"))
+    argv = next(
+        r.getMessage()
+        for r in caplog.records
+        if r.getMessage().startswith("[helmsdeep] argv=")
+    )
+    assert "--query-parameters" not in argv

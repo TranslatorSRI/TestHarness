@@ -431,6 +431,10 @@ def run_tests(
                             profile=args.get("performance_profile"),
                             logger=logger,
                             trapi_version=trapi_version,
+                            # only what was asked for: CI's automatic
+                            # bypass_cache is left to HelmsDeep, which sets
+                            # it per corpus
+                            query_parameters=args.get("query_parameters"),
                         )
                         collector.collect_performance_result(
                             test,
