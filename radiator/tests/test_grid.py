@@ -131,7 +131,10 @@ def test_layout_stacks_runs_too_close_to_sit_side_by_side():
 
 
 def test_grid_page(app, browser):
-    payloads = [_run(T0 + timedelta(days=d)) for d in range(3)]
+    # the page's window ends now, so these runs are placed back from today
+    # rather than at T0, which falls out of it as time passes
+    start = datetime.now(timezone.utc) - timedelta(days=10)
+    payloads = [_run(start + timedelta(days=d)) for d in range(3)]
     _load(app, *payloads)
     last = payloads[-1].run.run_id
 
