@@ -7,10 +7,9 @@
 # arithmetic. test_harness/performance_test_runner.py only drives its CLI.
 # Pinned to a release tag (not @main) so the image is reproducible and an
 # upgrade is a reviewable one-line change; bump it when HelmsDeep tags a release.
-# Pinned to a main commit (0.5.1, untagged) for --query-parameters, which the
-# harness passes its --query_parameters through; move back to a tag (v0.5.1 or
-# later) once HelmsDeep cuts one.
-helmsdeep @ git+https://github.com/TranslatorSRI/HelmsDeep@ef1757e207e855c0e6387f0b04b0dfe691efbed9
+# v0.5.1 or later: the harness passes its --query_parameters through
+# HelmsDeep's --query-parameters, which earlier releases don't have.
+helmsdeep @ git+https://github.com/TranslatorSRI/HelmsDeep@v0.5.1
 # HelmsDeep brings locust in; pinned here so the harness's image is
 # reproducible rather than tracking whatever HelmsDeep's floor resolves to.
 locust==2.38.1
