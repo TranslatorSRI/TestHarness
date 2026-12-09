@@ -793,8 +793,9 @@ def cli():
             "them in their parameters object (timeout, log_level, bypass_cache, "
             "and any a service defines); TRAPI 1.6 queries carry them as "
             "top-level fields. Queries to CI always add bypass_cache: true "
-            "unless it is given here. Defaults to $QUERY_PARAMETERS. Not used by "
-            "performance tests, which send HelmsDeep's own queries."
+            "unless it is given here. Defaults to $QUERY_PARAMETERS. Performance "
+            "tests pass them to HelmsDeep, which merges them into every query "
+            "it sends (CI's automatic bypass_cache is not added there)."
         ),
     )
 

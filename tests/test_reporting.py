@@ -587,6 +587,30 @@ def test_performance_run_without_a_summary_fails_the_radiator_test(mocker):
     assert status == AgentStatus.FAILED.value
 
 
+def test_query_parameters_reach_the_performance_run(mocker):
+    """--query_parameters go to HelmsDeep as given; CI's automatic
+    bypass_cache does not, since HelmsDeep sets that per corpus."""
+    mocker.patch(
+        "test_harness.run.QueryRunner",
+        return_value=MockQueryRunner(logger, "ci"),
+    )
+    load_test = mocker.patch(
+        "test_harness.run.run_performance_test", side_effect=RuntimeError("stop")
+    )
+    run_tests(
+        tests={"TestCase_1": _performance_test_case()},
+        collector=MockResultCollector("ci", logger, radiator=_radiator()),
+        logger=logger,
+        args={
+            "suite": "perf",
+            "env": "ci",
+            "trapi_version": "2.0.0",
+            "query_parameters": {"timeout": 300},
+        },
+    )
+    assert load_test.call_args.kwargs["query_parameters"] == {"timeout": 300}
+
+
 def test_performance_test_finished_failed_on_error(mocker):
     """If the performance run raises, the radiator still gets a terminal
     FAILED status instead of a perpetually-unfinished test."""
